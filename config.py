@@ -26,6 +26,10 @@ class Config:
         _raw_db_url = _raw_db_url.replace('postgres://', 'postgresql://', 1)
     SQLALCHEMY_DATABASE_URI = _raw_db_url
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    # Test each pooled connection before use, so a connection dropped by the
+    # database server is replaced instead of causing a 500 error.
+    if _raw_db_url.startswith('postgresql'):
+        SQLALCHEMY_ENGINE_OPTIONS = {'pool_pre_ping': True, 'pool_recycle': 300}
 
     # Mail
     MAIL_SERVER = os.environ.get('MAIL_SERVER', 'smtp.gmail.com')
