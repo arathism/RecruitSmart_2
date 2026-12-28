@@ -267,7 +267,12 @@ def verify_2fa():
 @bp.route('/logout')
 @login_required
 def logout():
-    log_activity(current_user.id, 'user_logout')
+    try:
+        log_activity(current_user.id, 'user_logout')
+    except Exception:
+        # A failed activity log must never stop someone from logging out.
+        db.session.rollback()
+        current_app.logger.exception('Could not record logout')
     logout_user()
     flash('You have been logged out successfully.', 'info')
     return redirect(url_for('main.index'))
