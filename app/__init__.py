@@ -216,6 +216,12 @@ def create_app(config_name=None):
         create_sample_skill_tests()
         create_sample_jobs()
 
+        # gunicorn --preload forks workers after this runs. Close the startup
+        # connections so workers do not share the same database socket.
+        db.session.remove()
+        if not app.testing:
+            db.engine.dispose()
+
     return app
 
 # User loader callback - MUST be outside create_app
